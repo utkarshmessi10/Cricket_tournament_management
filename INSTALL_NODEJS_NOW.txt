@@ -1,0 +1,63 @@
+🚀 QUICK START GUIDE - Cricket Tournament Management System
+================================================================
+
+CURRENT STATUS: ✅ Your database is configured! Now we just need Node.js.
+
+📥 STEP 1: INSTALL NODE.JS (2 minutes)
+-------------------------------------
+1. Open your web browser RIGHT NOW
+2. Go to: https://nodejs.org/
+3. Click the BIG GREEN BUTTON: "Download Node.js (LTS)"
+4. Run the installer (it's fast!)
+5. ✅ IMPORTANT: Check "Add to PATH" during installation
+6. Restart your computer
+
+📋 STEP 2: VERIFY INSTALLATION
+-----------------------------
+After restart, open PowerShell and type:
+   node --version
+   
+You should see something like: v18.17.0
+
+🚀 STEP 3: RUN YOUR CRICKET APP
+------------------------------
+1. Navigate to: C:\Users\utkarsh\Desktop\cricket tournmanet\cricket-app\
+2. Double-click: run.bat
+3. Wait for both servers to start
+4. Your browser will open to: http://localhost:3000
+
+🎯 WHAT YOU'LL GET:
+------------------
+✅ Beautiful dashboard with cricket statistics
+✅ Team management with standings
+✅ Player profiles and performance tracking
+✅ Match scheduling and results
+✅ Venue management
+✅ Ticket booking system
+✅ Reports with interactive charts
+
+🔧 DATABASE CONFIGURATION: ✅ DONE!
+---------------------------------
+Your .env file is already configured with:
+- Host: localhost
+- User: root
+- Password: 19223423
+- Database: cricket
+
+🔍 TROUBLESHOOTING:
+------------------
+If you get any errors:
+1. Make sure MySQL is running
+2. Ensure the 'cricket' database exists (from your dbcricket.sql)
+3. Check that both terminal windows stay open
+
+⚡ AFTER NODE.JS INSTALLATION:
+-----------------------------
+Just run this ONE command in the cricket-app folder:
+   .\run.bat
+
+That's it! Your cricket management system will start automatically! 🏏
+
+==========================================
+Ready? Install Node.js now and come back!
+==========================================

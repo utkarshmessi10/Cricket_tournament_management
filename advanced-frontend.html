@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏏 Cricket Tournament Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1976d2;
+            --secondary-color: #ff6b35;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            margin-top: 2rem;
+            padding: 2rem;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-custom {
+            border-radius: 25px;
+            padding: 0.5rem 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(25, 118, 210, 0.4);
+        }
+        
+        .btn-success-custom {
+            background: linear-gradient(135deg, var(--success-color), #66bb6a);
+            color: white;
+        }
+        
+        .btn-warning-custom {
+            background: linear-gradient(135deg, var(--warning-color), #ffb74d);
+            color: white;
+        }
+        
+        .btn-danger-custom {
+            background: linear-gradient(135deg, var(--danger-color), #e57373);
+            color: white;
+        }
+        
+        .table-custom {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+        
+        .table-custom thead {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .table-custom tbody tr:hover {
+            background-color: rgba(25, 118, 210, 0.1);
+        }
+        
+        .modal-custom .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-custom .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .form-control-custom {
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control-custom:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.25);
+        }
+        
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .cricket-animation {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-trophy-fill cricket-animation me-2"></i>
+                Cricket Tournament Manager
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text" id="connectionStatus">
+                    <i class="bi bi-circle-fill text-success me-1"></i>
+                    Connected
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="content-section active">
+                <div class="text-center mb-4">
+                    <h1 class="display-4 fw-bold">🏏 Cricket Management Dashboard</h1>
+                    <p class="lead text-muted">Manage your tournament with professional tools</p>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="feature-card card h-100 text-center p-4" onclick="showSection('teams')">
+                            <i class="bi bi-people-fill feature-icon"></i>
+                            <h3 class="fw-bold">Teams</h3>
+                            <p class="text-muted">Manage teams and view standings</p>
+                            <div class="mt-auto">
+                                <button class="btn btn-primary-custom btn-custom">Manage Teams</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="feature-card card h-100 text-center p-4" onclick="showSection('players')">
+                            <i class="bi bi-person-badge-fill feature-icon"></i>
+                            <h3 class="fw-bold">Players</h3>
+                            <p class="text-muted">Player profiles and statistics</p>
+                            <div class="mt-auto">
+                                <button class="btn btn-primary-custom btn-custom">Manage Players</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="feature-card card h-100 text-center p-4" onclick="showSection('matches')">
+                            <i class="bi bi-calendar-event-fill feature-icon"></i>
+                            <h3 class="fw-bold">Matches</h3>
+                            <p class="text-muted">Schedule and manage matches</p>
+                            <div class="mt-auto">
+                                <button class="btn btn-primary-custom btn-custom">Manage Matches</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="feature-card card h-100 text-center p-4" onclick="showSection('venues')">
+                            <i class="bi bi-geo-alt-fill feature-icon"></i>
+                            <h3 class="fw-bold">Venues</h3>
+                            <p class="text-muted">Manage cricket stadiums</p>
+                            <div class="mt-auto">
+                                <button class="btn btn-primary-custom btn-custom">Manage Venues</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="feature-card card h-100 text-center p-4" onclick="showSection('bookings')">
+                            <i class="bi bi-ticket-perforated-fill feature-icon"></i>
+                            <h3 class="fw-bold">Bookings</h3>
+                            <p class="text-muted">Ticket sales and reservations</p>
+                            <div class="mt-auto">
+                                <button class="btn btn-primary-custom btn-custom">View Bookings</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="feature-card card h-100 text-center p-4" onclick="showSection('reports')">
+                            <i class="bi bi-graph-up-arrow feature-icon"></i>
+                            <h3 class="fw-bold">Reports</h3>
+                            <p class="text-muted">Analytics and insights</p>
+                            <div class="mt-auto">
+                                <button class="btn btn-primary-custom btn-custom">View Reports</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teams Section -->
+            <div id="teams" class="content-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-people-fill me-2"></i>Team Management</h2>
+                    <div>
+                        <button class="btn btn-success-custom btn-custom me-2" onclick="showTeamModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Add Team
+                        </button>
+                        <button class="btn btn-secondary btn-custom" onclick="showSection('dashboard')">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </button>
+                    </div>
+                </div>
+                <div id="teamsTable"></div>
+            </div>
+
+            <!-- Players Section -->
+            <div id="players" class="content-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-person-badge-fill me-2"></i>Player Management</h2>
+                    <div>
+                        <button class="btn btn-success-custom btn-custom me-2" onclick="showPlayerModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Add Player
+                        </button>
+                        <button class="btn btn-secondary btn-custom" onclick="showSection('dashboard')">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </button>
+                    </div>
+                </div>
+                <div id="playersTable"></div>
+            </div>
+
+            <!-- Matches Section -->
+            <div id="matches" class="content-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-calendar-event-fill me-2"></i>Match Management</h2>
+                    <div>
+                        <button class="btn btn-success-custom btn-custom me-2" onclick="showMatchModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Schedule Match
+                        </button>
+                        <button class="btn btn-secondary btn-custom" onclick="showSection('dashboard')">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </button>
+                    </div>
+                </div>
+                <div id="matchesTable"></div>
+            </div>
+
+            <!-- Venues Section -->
+            <div id="venues" class="content-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-geo-alt-fill me-2"></i>Venue Management</h2>
+                    <div>
+                        <button class="btn btn-success-custom btn-custom me-2" onclick="showVenueModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Add Venue
+                        </button>
+                        <button class="btn btn-secondary btn-custom" onclick="showSection('dashboard')">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </button>
+                    </div>
+                </div>
+                <div id="venuesTable"></div>
+            </div>
+
+            <!-- Bookings Section -->
+            <div id="bookings" class="content-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-ticket-perforated-fill me-2"></i>Booking Management</h2>
+                    <div>
+                        <button class="btn btn-secondary btn-custom" onclick="showSection('dashboard')">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </button>
+                    </div>
+                </div>
+                <div id="bookingsTable"></div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="content-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-graph-up-arrow me-2"></i>Reports & Analytics</h2>
+                    <div>
+                        <button class="btn btn-secondary btn-custom" onclick="showSection('dashboard')">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </button>
+                    </div>
+                </div>
+                <div id="reportsContent"></div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading data...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals will be dynamically created here -->
+    <div id="modalContainer"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js-functions.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentData = {};
+
+        // Global error handler
+        function handleError(error, context = '') {
+            console.error(`Error in ${context}:`, error);
+            showAlert('Error: ' + error.message, 'danger');
+        }
+
+        // Show loading spinner
+        function showLoading() {
+            document.querySelector('.loading-spinner').style.display = 'block';
+        }
+
+        // Hide loading spinner
+        function hideLoading() {
+            document.querySelector('.loading-spinner').style.display = 'none';
+        }
+
+        // Show alert
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            const container = document.querySelector('.main-container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // API call wrapper
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                throw new Error(`Failed to ${method} ${endpoint}: ${error.message}`);
+            }
+        }
+
+        // Show section
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Load data for the section
+            switch(sectionId) {
+                case 'teams':
+                    loadTeams();
+                    break;
+                case 'players':
+                    loadPlayers();
+                    break;
+                case 'matches':
+                    loadMatches();
+                    break;
+                case 'venues':
+                    loadVenues();
+                    break;
+                case 'bookings':
+                    loadBookings();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+            }
+        }
+
+        // Load Teams
+        async function loadTeams() {
+            try {
+                showLoading();
+                const teams = await apiCall('/teams');
+                currentData.teams = teams;
+                
+                let html = `
+                    <div class="table-custom">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Team Name</th>
+                                    <th>Coach</th>
+                                    <th>Wins</th>
+                                    <th>Losses</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                teams.forEach(team => {
+                    html += `
+                        <tr>
+                            <td><strong>${team.team_name}</strong></td>
+                            <td>${team.coach_name || 'No Coach'}</td>
+                            <td><span class="badge bg-success">${team.total_wins}</span></td>
+                            <td><span class="badge bg-danger">${team.total_losses}</span></td>
+                            <td>
+                                <button class="btn btn-warning-custom btn-sm me-1" onclick="editTeam(${team.team_id})">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                                <button class="btn btn-danger-custom btn-sm" onclick="deleteTeam(${team.team_id})">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.getElementById('teamsTable').innerHTML = html;
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                handleError(error, 'loading teams');
+            }
+        }
+
+        // Load Players
+        async function loadPlayers() {
+            try {
+                showLoading();
+                const players = await apiCall('/players');
+                currentData.players = players;
+                
+                let html = `
+                    <div class="table-custom">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Player Name</th>
+                                    <th>Age</th>
+                                    <th>Role</th>
+                                    <th>Team</th>
+                                    <th>Runs</th>
+                                    <th>Wickets</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                players.forEach(player => {
+                    const roleColors = {
+                        'Batsman': 'primary',
+                        'Bowler': 'success',
+                        'All-Rounder': 'warning',
+                        'Wicket-Keeper': 'info'
+                    };
+                    
+                    html += `
+                        <tr>
+                            <td><strong>${player.player_name}</strong></td>
+                            <td>${player.age}</td>
+                            <td><span class="badge bg-${roleColors[player.role] || 'secondary'}">${player.role}</span></td>
+                            <td>${player.team_name || 'No Team'}</td>
+                            <td><span class="badge bg-success">${player.total_runs}</span></td>
+                            <td><span class="badge bg-danger">${player.total_wickets}</span></td>
+                            <td>
+                                <button class="btn btn-warning-custom btn-sm me-1" onclick="editPlayer(${player.player_id})">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                                <button class="btn btn-danger-custom btn-sm" onclick="deletePlayer(${player.player_id})">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.getElementById('playersTable').innerHTML = html;
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                handleError(error, 'loading players');
+            }
+        }
+
+        // Continue with more functions...
+        // Load Matches, Venues, etc. will be in the next part
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const health = await apiCall('/health');
+                if (health.status === 'OK') {
+                    document.getElementById('connectionStatus').innerHTML = `
+                        <i class="bi bi-circle-fill text-success me-1"></i>
+                        Connected to Database
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('connectionStatus').innerHTML = `
+                    <i class="bi bi-circle-fill text-danger me-1"></i>
+                    Connection Failed
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

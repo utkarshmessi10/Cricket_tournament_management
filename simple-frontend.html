@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Tournament Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .btn {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #1565c0;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #1976d2;
+            color: white;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .status.success { background-color: #d4edda; color: #155724; }
+        .status.error { background-color: #f8d7da; color: #721c24; }
+        .cricket-icon {
+            font-size: 2em;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏏 Cricket Tournament Management System</h1>
+        <p>Manage your cricket tournament with ease</p>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>🏆 Teams</h2>
+            <button class="btn" onclick="loadTeams()">Load Teams</button>
+            <div id="teams-content"></div>
+        </div>
+
+        <div class="card">
+            <h2>🏃‍♂️ Players</h2>
+            <button class="btn" onclick="loadPlayers()">Load Players</button>
+            <div id="players-content"></div>
+        </div>
+
+        <div class="card">
+            <h2>⚽ Matches</h2>
+            <button class="btn" onclick="loadMatches()">Load Matches</button>
+            <div id="matches-content"></div>
+        </div>
+
+        <div class="card">
+            <h2>🏟️ Venues</h2>
+            <button class="btn" onclick="loadVenues()">Load Venues</button>
+            <div id="venues-content"></div>
+        </div>
+
+        <div class="card">
+            <h2>🎫 Bookings</h2>
+            <button class="btn" onclick="loadBookings()">Load Bookings</button>
+            <div id="bookings-content"></div>
+        </div>
+
+        <div class="card">
+            <h2>📊 API Status</h2>
+            <button class="btn" onclick="checkHealth()">Check Health</button>
+            <div id="health-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${isError ? 'error' : 'success'}`;
+        }
+
+        async function apiCall(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                showStatus(`Error calling ${endpoint}: ${error.message}`, true);
+                throw error;
+            }
+        }
+
+        async function checkHealth() {
+            try {
+                const health = await apiCall('/health');
+                document.getElementById('health-content').innerHTML = `
+                    <p><strong>Status:</strong> ${health.status}</p>
+                    <p><strong>Database:</strong> ${health.database}</p>
+                    <p><strong>Last Check:</strong> ${new Date(health.timestamp).toLocaleString()}</p>
+                `;
+                showStatus('✅ Backend API is running and connected to database!');
+            } catch (error) {
+                document.getElementById('health-content').innerHTML = '<p>❌ API is not responding</p>';
+            }
+        }
+
+        async function loadTeams() {
+            try {
+                const teams = await apiCall('/teams');
+                let html = '<table class="data-table"><thead><tr><th>Team</th><th>Coach</th><th>Wins</th><th>Losses</th></tr></thead><tbody>';
+                teams.forEach(team => {
+                    html += `<tr><td>${team.team_name}</td><td>${team.coach_name || 'N/A'}</td><td>${team.total_wins}</td><td>${team.total_losses}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('teams-content').innerHTML = html;
+                showStatus(`✅ Loaded ${teams.length} teams`);
+            } catch (error) {
+                document.getElementById('teams-content').innerHTML = '<p>Failed to load teams</p>';
+            }
+        }
+
+        async function loadPlayers() {
+            try {
+                const players = await apiCall('/players');
+                let html = '<table class="data-table"><thead><tr><th>Player</th><th>Age</th><th>Role</th><th>Team</th><th>Runs</th><th>Wickets</th></tr></thead><tbody>';
+                players.forEach(player => {
+                    html += `<tr><td>${player.player_name}</td><td>${player.age}</td><td>${player.role}</td><td>${player.team_name || 'No Team'}</td><td>${player.total_runs}</td><td>${player.total_wickets}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('players-content').innerHTML = html;
+                showStatus(`✅ Loaded ${players.length} players`);
+            } catch (error) {
+                document.getElementById('players-content').innerHTML = '<p>Failed to load players</p>';
+            }
+        }
+
+        async function loadMatches() {
+            try {
+                const matches = await apiCall('/matches');
+                let html = '<table class="data-table"><thead><tr><th>Teams</th><th>Date</th><th>Venue</th><th>Status</th><th>Winner</th></tr></thead><tbody>';
+                matches.forEach(match => {
+                    html += `<tr><td>${match.team1_name} vs ${match.team2_name}</td><td>${new Date(match.match_date).toLocaleDateString()}</td><td>${match.venue_name}</td><td>${match.status}</td><td>${match.winner_name || 'TBD'}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('matches-content').innerHTML = html;
+                showStatus(`✅ Loaded ${matches.length} matches`);
+            } catch (error) {
+                document.getElementById('matches-content').innerHTML = '<p>Failed to load matches</p>';
+            }
+        }
+
+        async function loadVenues() {
+            try {
+                const venues = await apiCall('/venues');
+                let html = '<table class="data-table"><thead><tr><th>Venue</th><th>City</th><th>Capacity</th></tr></thead><tbody>';
+                venues.forEach(venue => {
+                    html += `<tr><td>${venue.name}</td><td>${venue.city}</td><td>${venue.capacity.toLocaleString()}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('venues-content').innerHTML = html;
+                showStatus(`✅ Loaded ${venues.length} venues`);
+            } catch (error) {
+                document.getElementById('venues-content').innerHTML = '<p>Failed to load venues</p>';
+            }
+        }
+
+        async function loadBookings() {
+            try {
+                const bookings = await apiCall('/bookings');
+                let html = '<table class="data-table"><thead><tr><th>Fan</th><th>Match</th><th>Seat</th><th>Price</th><th>Status</th></tr></thead><tbody>';
+                bookings.forEach(booking => {
+                    html += `<tr><td>${booking.fan_name}</td><td>${booking.team1_name} vs ${booking.team2_name}</td><td>${booking.seat_no}</td><td>₹${booking.price}</td><td>${booking.payment_status || 'Pending'}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('bookings-content').innerHTML = html;
+                showStatus(`✅ Loaded ${bookings.length} bookings`);
+            } catch (error) {
+                document.getElementById('bookings-content').innerHTML = '<p>Failed to load bookings</p>';
+            }
+        }
+
+        // Auto-check health on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkHealth();
+        });
+    </script>
+</body>
+</html>
